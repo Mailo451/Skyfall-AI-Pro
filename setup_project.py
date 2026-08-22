@@ -1,37 +1,44 @@
-from pathlib import Path
+"""Setup script for Skyfall AI Pro"""
+import os
+import sys
 
-# Project root
-root = Path(".")
+def create_env():
+    """Create .env file if it doesn't exist."""
+    if not os.path.exists(".env"):
+        with open(".env", "w") as f:
+            f.write("""# Skyfall AI Pro v2 - Environment Variables
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=tinyllama
 
-folders = [
-    "ai",
-    "backtesting",
-    "broker",
-    "config",
-    "dashboard",
-    "data/historical",
-    "data/live",
-    "database",
-    "indicators",
-    "logs",
-    "models",
-    "risk",
-    "strategies",
-    "tests",
-    "utils"
-]
+# Broker Connection (MetaTrader 5)
+BROKER_SERVER=
+BROKER_LOGIN=
+BROKER_PASSWORD=
+""")
+        print("Created .env file")
+    else:
+        print(".env already exists")
 
-files = [
-    "main.py",
-    "requirements.txt",
-    "README.md",
-    ".env"
-]
+def check_dependencies():
+    """Check if required packages are installed."""
+    required = ["streamlit", "plotly", "pandas", "numpy", "requests"]
+    missing = []
+    
+    for pkg in required:
+        try:
+            __import__(pkg)
+        except ImportError:
+            missing.append(pkg)
+    
+    if missing:
+        print(f"Missing packages: {', '.join(missing)}")
+        print("Install with: pip install " + " ".join(missing))
+    else:
+        print("All core dependencies installed")
 
-# Create folders
-for folder in folders:
-    (root / folder).mkdir(parents=True, exist_ok=True)
-
-# Create files
-for file in files:
-    (root / file).touch(exist_ok=True)
+if __name__ == "__main__":
+    print("Skyfall AI Pro v2 - Setup")
+    print("-" * 40)
+    create_env()
+    check_dependencies()
+    print("Done!")
