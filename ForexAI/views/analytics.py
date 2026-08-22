@@ -7,7 +7,7 @@ from data.market_data import get_performance_stats, get_trade_history, get_equit
 
 
 def render():
-    page_header("📈", "Analytics", "Deep-dive performance metrics and trade analysis")
+    
 
     stats = get_performance_stats()
     trades = get_trade_history(days=30)

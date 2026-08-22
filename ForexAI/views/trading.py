@@ -8,7 +8,7 @@ from views.mt5_bridge import get_price, send_order
 
 
 def render():
-    page_header("🤖", "Live Trading", "Execute trades with real-time market data")
+    
 
     # Symbol & timeframe
     c1, c2 = st.columns(2)

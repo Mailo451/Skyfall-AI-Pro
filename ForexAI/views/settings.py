@@ -6,7 +6,7 @@ from data.alerts import alert_settings_ui, play_alert
 
 
 def render():
-    page_header("⚙", "Settings", "Configure platform preferences and connections")
+    
 
     tab1, tab2, tab3, tab4, tab5 = st.tabs(["🎨 Appearance", "🔌 Broker", "🤖 AI", "🔊 Alerts", "🛡️ Risk"])
 

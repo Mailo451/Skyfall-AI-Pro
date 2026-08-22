@@ -10,7 +10,7 @@ from data.market_data import generate_ohlc
 
 
 def render():
-    page_header("📊", "Backtesting", "Test strategies against historical data")
+    
 
     st.markdown("### ⚙️ Backtest Configuration")
     col1, col2, col3, col4, col5 = st.columns(5)

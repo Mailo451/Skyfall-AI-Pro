@@ -10,7 +10,7 @@ from data.alerts import play_alert
 
 
 def render():
-    page_header("🧠", "AI Analysis Center", "AI-powered market insights via Ollama")
+    
 
     # ── Model Status ─────────────────────────────────────────
     col1, col2, col3 = st.columns(3)

@@ -9,7 +9,7 @@ from data.market_data import get_account_data, get_performance_stats, get_trade_
 
 
 def render():
-    page_header("📑", "Reports", "Generate and export trading performance reports")
+    
 
     account = get_account_data()
     stats = get_performance_stats()

@@ -7,7 +7,7 @@ from data.market_data import get_trade_history
 
 
 def render():
-    page_header("💼", "Portfolio", "Manage your open positions and exposure")
+    
 
     # ── MT5 via local bridge ─────────────────────────────────
     mt5_ok = False

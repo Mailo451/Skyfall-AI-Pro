@@ -41,43 +41,67 @@ def _find_terminal():
 
 
 # ── Connection ────────────────────────────────────────────
-def mt5_init():
-    """Initialize MT5 with detailed diagnostics."""
-    if not _MT5_AVAILABLE:
-        return False, "MetaTrader5 Python package not installed. Run: `pip install MetaTrader5`"
-
-    # Is MT5 process running?
-    if not _is_process_running("terminal64.exe") and not _is_process_running("terminal.exe"):
-        return False, "MT5 is **not running**. Please open MetaTrader 5 first."
-
-    # Shutdown any stale connection
+def _initialize_terminal(path):
+    """Initialize one terminal without forcibly dropping a healthy session."""
     try:
-        _MT5.shutdown()
+        if _MT5.terminal_info() is not None:
+            return True
     except Exception:
         pass
 
-    # Try initialize
-    ok = _MT5.initialize()
-    if not ok:
-        path = _find_terminal()
-        if path:
-            ok = _MT5.initialize(path=path)
-        if not ok:
-            err = _MT5.last_error() if hasattr(_MT5, "last_error") else "unknown"
-            return False, f"MT5 initialize failed ({err}). Try running MT5 as Administrator."
+    # Prefer the concrete executable path; broker installations often do not use
+    # the generic terminal discovery path used by MetaTrader5.initialize().
+    if path:
+        try:
+            if _MT5.initialize(path=path, timeout=10000):
+                return True
+        except Exception:
+            pass
 
-    # Terminal responded — now check login
-    ac = _MT5.account_info()
-    if ac is None:
-        return False, (
-            "MT5 is running but **you are not logged in** to a trading account.\n\n"
-            "1. Open MetaTrader 5\n"
-            "2. Go to **File → Login to Trade Account**\n"
-            "3. Enter your broker server, login ID, and password\n"
-            "4. Then refresh this page"
+    try:
+        return bool(_MT5.initialize(timeout=10000))
+    except Exception:
+        return False
+
+
+def _connection_error_message(error):
+    """Translate terminal API failures into an actionable, safe recovery path."""
+    code = error[0] if isinstance(error, tuple) and error else None
+    detail = error[1] if isinstance(error, tuple) and len(error) > 1 else str(error)
+    if code == -6 or "Authorization failed" in str(detail):
+        return (
+            "MT5 denied access to its terminal API (**Authorization failed**). "
+            "This is usually a Windows privilege mismatch, not a broker-password error.\n\n"
+            "1. Close MT5 completely (including its taskbar-tray icon).\n"
+            "2. Start MT5 **normally** — do not use Run as administrator.\n"
+            "3. Restart this Streamlit app normally as the same Windows user.\n"
+            "4. Log in inside MT5, then test the connection again.\n\n"
+            "If you intentionally run MT5 as Administrator, the app must also be started as Administrator."
         )
+    return f"MT5 initialize failed ({error}). Confirm MT5 is open and logged in, then retry."
 
-    return True, f"Connected to {ac.server} | Account: {ac.login}"
+
+# ── Connection ────────────────────────────────────────────
+def mt5_init():
+    """Connect to the locally running MT5 terminal with actionable diagnostics."""
+    if not _MT5_AVAILABLE:
+        return False, "MetaTrader5 Python package not installed. Run: `pip install MetaTrader5`"
+
+    if not _is_process_running("terminal64.exe") and not _is_process_running("terminal.exe"):
+        return False, "MT5 is not running. Open MetaTrader 5 and log in first."
+
+    path = _find_terminal()
+    if not _initialize_terminal(path):
+        error = _MT5.last_error() if hasattr(_MT5, "last_error") else "unknown"
+        return False, _connection_error_message(error)
+
+    account = _MT5.account_info()
+    if account is None:
+        return False, (
+            "MT5 is connected but no trading account is logged in. Open MT5, select "
+            "**File → Login to Trade Account**, then refresh this page."
+        )
+    return True, f"Connected to {account.server} | Account: {account.login}"
 
 
 def mt5_status():

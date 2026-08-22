@@ -8,7 +8,7 @@ from data.live_data import get_live_ohlc, symbol_to_yahoo
 
 
 def render():
-    page_header("🏠", "Dashboard", "Real-time overview of your trading performance")
+    
 
     # ── MT5 Connection via local bridge ─────────────────────
     try:
